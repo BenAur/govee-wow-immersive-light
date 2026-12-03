@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: BiomeCastSync
+## Notes: Renders biome and cast-spell color dots for external screen-sampling / Govee LAN sync
+## Author: Vibe
+## Version: 1.4.0
+## SavedVariables: BiomeCastSyncDB
+
+BiomeCastSync.lua

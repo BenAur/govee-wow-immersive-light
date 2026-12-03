@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration (contains your device IP and calibrated dot positions;
+# govee_sync.py recreates it with defaults on first run)
+govee_sync/config.json
