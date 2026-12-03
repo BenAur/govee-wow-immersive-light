@@ -23,9 +23,11 @@ Despite the name there is no Razer involved: `razer` is just the LAN command
 word that Govee Desktop's DreamView uses. The older ptReal frame protocol is
 still available as a fallback (`"protocol": "ptreal"`), see [Protocol](#protocol).
 
-- **Biome dot** (top): the sky color of your current zone, day or night
-  (Elwynn day blue, Elwynn night dark blue, Tanaris haze, Duskwood gloom, ...).
-  Dungeons and raids are a neutral gray.
+- **Biome dot** (top): the sky color of your current zone with a smooth
+  day/night gradient, a warm glow at dawn (5-7) and dusk (17-19), a weather
+  tint in rainy/foggy/plagued/snowy zones, and a warm dim cast when you are
+  indoors (Elwynn day blue, Elwynn night dark blue, Tanaris haze, Duskwood
+  gloom, ...). Dungeons and raids are a neutral gray.
 - **Cast dot** (bottom): spell color while casting (Frostbolt blue, Pyroblast
   orange, ...). Instant spells have no cast bar, so their color lingers for
   the GCD after the cast succeeds (`/bcs flash <sec>`, default 1.5s).
@@ -168,7 +170,8 @@ is silently dropped.
 | `biome_mask` | segments that always show the biome color (ptreal mode) |
 | `cast_mask` | segments that switch to the spell color while casting (ptreal mode) |
 | `brightness` | 0-100 sent to the light |
-| `ema` | smoothing; 0.35 = gentle fades, 0.65 = snappy (new default) |
+| `ema` | smoothing for the cast channel; 0.35 = gentle fades, 0.65 = snappy (new default) |
+| `biome_ema` | slower smoothing for the biome/ambiance channel; 0.35 = dreamy drifts (default) |
 | `cast_blend` | 0.75 = cast color dominates while casting |
 | `idle_threshold` | how bright the cast dot must be to count as "casting" |
 | `poll_ms` / `send_ms` | sampling rate and LAN command rate limit (40/80 new defaults) |
