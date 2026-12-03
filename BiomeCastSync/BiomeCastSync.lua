@@ -374,17 +374,30 @@ local function SavePosition()
 end
 
 local function PrintPositions()
-    local scale = UIParent:GetEffectiveScale()
+    local ok, scale = pcall(function() return UIParent:GetEffectiveScale() end)
+    if not ok or not scale then scale = 1 end
     local bx, by = biomeTex:GetCenter()
     local cx, cy = castTex:GetCenter()
+    if not bx or not by or not cx or not cy then
+        print("|cff33ff99BiomeCastSync:|r could not read the dot positions (frame not laid out yet) - try again in a second.")
+        return
+    end
     local s = math.floor
-    print(("|cff33ff99BiomeCastSync:|r biome dot center = %d, %d | cast dot center = %d, %d (WoW screen coords, origin bottom-left)")
-        :format(s(bx * scale), s(by * scale), s(cx * scale), s(cy * scale)))
+    -- physical px, bottom-left origin (WoW) and top-left origin (Windows/mss)
+    local okH, _, physH = pcall(GetPhysicalScreenSize)
+    if not okH or not physH or physH <= 0 then physH = 768 * scale end
+    local bxw, byw = s(bx * scale), s(by * scale)
+    local cxw, cyw = s(cx * scale), s(cy * scale)
+    print(("|cff33ff99BiomeCastSync:|r biome dot = %d, %d (WoW px, bottom-left) = %d, %d (Windows px, top-left)")
+        :format(bxw, byw, bxw, s(physH - byw)))
+    print(("|cff33ff99BiomeCastSync:|r cast  dot = %d, %d (WoW px, bottom-left) = %d, %d (Windows px, top-left)")
+        :format(cxw, cyw, cxw, s(physH - cyw)))
 end
 
 SLASH_BIOMECASTSYNC1 = "/bcs"
 SlashCmdList["BIOMECASTSYNC"] = function(msg)
-    local cmd, arg = string.match(msg, "(%S*)%s*(%S*)")
+    local cmd, rest = string.match(msg, "(%S*)%s*(.*)")
+    local arg, arg2 = string.match(rest or "", "(%S*)%s*(%S*)")
     local db = GetDB()
     cmd = string.lower(cmd or "")
     if cmd == "move" or cmd == "unlock" then
@@ -422,10 +435,37 @@ SlashCmdList["BIOMECASTSYNC"] = function(msg)
             print("Usage: /bcs flash <0.2-5>  (current: " .. (db.flash or 1.5) .. "s)")
         end
     elseif cmd == "corner" then
-        db.point = { point = "BOTTOMRIGHT", relPoint = "BOTTOMRIGHT", x = -10, y = 10 }
-        SetPoint(db)
-        print("|cff33ff99BiomeCastSync:|r dots pinned to the bottom-right corner.")
-        print("Now run /bcs calib, then govee_sync.py --calibrate, then /bcs calib to update config.json.")
+        local corners = {
+            bottomright = { "BOTTOMRIGHT", -10, 10 },
+            bottomleft  = { "BOTTOMLEFT", 10, 10 },
+            topright    = { "TOPRIGHT", -10, -10 },
+            topleft     = { "TOPLEFT", 10, -10 },
+        }
+        local c = string.lower(arg or "bottomright")
+        local p = corners[c]
+        if not p then
+            print("Usage: /bcs corner <bottomright|bottomleft|topright|topleft>")
+        else
+            db.point = { point = p[1], relPoint = p[1], x = p[2], y = p[3] }
+            SetPoint(db)
+            print("|cff33ff99BiomeCastSync:|r dots pinned to the " .. c .. " corner.")
+            print("Now run /bcs calib, then govee_sync.py --calibrate, then /bcs calib to update config.json.")
+        end
+    elseif cmd == "at" then
+        local x, y = tonumber(arg), tonumber(arg2)
+        if x and y then
+            db.point = { point = "BOTTOMLEFT", relPoint = "BOTTOMLEFT", x = x, y = y }
+            SetPoint(db)
+            print(("|cff33ff99BiomeCastSync:|r dots frame bottom-left at %d, %d (WoW coords, origin bottom-left). Use /bcs pos for dot centers.")
+                :format(x, y))
+        else
+            print("Usage: /bcs at <x> <y>  (WoW screen coords, origin bottom-left)")
+        end
+    elseif cmd == "reset" then
+        db.point = nil
+        main:ClearAllPoints()
+        main:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -60, 60)
+        print("|cff33ff99BiomeCastSync:|r position reset to the default (bottom-right, -60, 60).")
     elseif cmd == "calib" then
         calibrating = not calibrating
         if calibrating then
@@ -464,8 +504,10 @@ SlashCmdList["BIOMECASTSYNC"] = function(msg)
         print("  /bcs calib - magenta/cyan calibration colors (for --calibrate)")
         print("  /bcs pos   - print dot coordinates (manual fallback)")
         print("  /bcs flash <0.2-5> - instant-spell linger seconds (GCD)")
-        print("  /bcs corner - pin dots to the bottom-right corner")
-        print("  /bcs move / lock - reposition dots")
+        print("  /bcs corner <corner> - pin dots to a corner (bottomright default)")
+        print("  /bcs at <x> <y> - set exact position (WoW coords, bottom-left origin)")
+        print("  /bcs reset - back to the default position")
+        print("  /bcs move / lock - reposition dots by dragging")
         print("  /bcs size <4-256> | alpha <0.1-1> | big | test")
     end
 end

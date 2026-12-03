@@ -84,7 +84,7 @@ from the coordinates printed by `/bcs pos` in WoW (remember the config uses
 WoW's bottom-left origin, `dot_size` in px).
 
 1. In WoW: `/bcs micro` (dots shrink to 4 px).
-2. Move them somewhere quiet: `/bcs move`, drag, `/bcs lock`.
+2. Move them somewhere quiet: `/bcs move`, drag, `/bcs lock` — or set an exact spot with `/bcs at <x> <y>` (WoW screen coords, bottom-left origin) or `/bcs corner topright|topleft|bottomleft|bottomright`. `/bcs reset` restores the default.
 3. In WoW: `/bcs calib` — the dots turn **magenta/cyan**.
 4. Run:
    ```
