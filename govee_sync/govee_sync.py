@@ -94,7 +94,8 @@ DEFAULT_CONFIG = {
     # colors, no per-command busy/drop. Much faster than ptReal.
     "protocol": "razer",               # "razer" (fast) or "ptreal" (fallback)
     "razer_segments": 16,              # front 8 + rear 8
-    "razer_cast_segments": [3, 4, 11, 12],  # center pair of each 8-block
+    "razer_cast_segments": [2, 3, 4, 5, 11, 12],  # front: 4 middle; rear: center pair
+    "cast_dim_rear": 0.45,              # rear cast color brightness (front stays full)
 }
 
 
@@ -410,8 +411,15 @@ def run(cfg):
             cr, cg, cb = (min(255, max(0, round(v))) for v in smooth_cast)
             if use_razer:
                 rgb = []
+                rear_dim = cfg.get("cast_dim_rear", 1.0)
                 for i in range(razer_n):
-                    rgb.extend((cr, cg, cb) if i in razer_cast else (br, bg, bb))
+                    if i in razer_cast:
+                        if i < razer_n // 2:
+                            rgb.extend((cr, cg, cb))
+                        else:
+                            rgb.extend((round(cr * rear_dim), round(cg * rear_dim), round(cb * rear_dim)))
+                    else:
+                        rgb.extend((br, bg, bb))
                 light.razer_colors(rgb, razer_n)
             else:
                 light.set_two_colors(br, bg, bb, biome_mask, cr, cg, cb, cast_mask,

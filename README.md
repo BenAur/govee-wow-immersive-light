@@ -166,7 +166,8 @@ is silently dropped.
 |---|---|
 | `protocol` | `"razer"` = DreamView streaming (**default**), `"ptreal"` = binary frames |
 | `razer_segments` | segment count for the razer stream (16 = front 8 + rear 8) |
-| `razer_cast_segments` | razer segments that show the cast color (center pair of each block) |
+| `razer_cast_segments` | razer segments that show the cast color (default `[2,3,4,5,11,12]` = 4 middle front + center pair rear) |
+| `cast_dim_rear` | rear-segment cast brightness multiplier; 0.45 = dim wall-wash, front stays full |
 | `biome_mask` | segments that always show the biome color (ptreal mode) |
 | `cast_mask` | segments that switch to the spell color while casting (ptreal mode) |
 | `brightness` | 0-100 sent to the light |
