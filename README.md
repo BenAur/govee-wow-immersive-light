@@ -1,6 +1,6 @@
 # GoveeWoWSync
 
-Drives your Govee H2800 Monitor Light Bar from **WoW game state** (biome + current spell), with no DreamView and nothing visible on screen.
+Drives your Govee H2800 Monitor Light Bar from **WoW game state** (biome + current spell), with no DreamView app and nothing visible on screen.
 
 ```
 WoW addon (BiomeCastSync)          govee_sync.py                H2800
@@ -9,10 +9,19 @@ reads casts + zone via API  ->  paints 4x4 px color dots  ->  samples those pixe
 
 ## Why this design
 
-WoW's addon sandbox has no network or file output, so the addon encodes game state as
-two tiny color dots. A 4x4 px dot in a screen corner is invisible during play, and
-because this service (not DreamView) does the sampling, it can read exact pixels
-instead of big averaged regions.
+**WoW cannot share data outside the game**: the addon sandbox has no network
+access and no file output, so the addon cannot send anything to the light or
+to any other program directly. Instead it encodes game state as two tiny color
+dots on the screen. A 4x4 px dot in a screen corner is invisible during play,
+and because this service (not DreamView) does the sampling, it can read exact
+pixels instead of big averaged regions.
+
+By default the service talks to the light with the **DreamView `razer`
+streaming protocol** (`"protocol": "razer"` in `config.json`) — one UDP packet
+carries all segment colors at once, so updates are fast and nothing is dropped.
+Despite the name there is no Razer involved: `razer` is just the LAN command
+word that Govee Desktop's DreamView uses. The older ptReal frame protocol is
+still available as a fallback (`"protocol": "ptreal"`), see [Protocol](#protocol).
 
 - **Biome dot** (top): the sky color of your current zone, day or night
   (Elwynn day blue, Elwynn night dark blue, Tanaris haze, Duskwood gloom, ...).
@@ -21,9 +30,9 @@ instead of big averaged regions.
   orange, ...). Instant spells have no cast bar, so their color lingers for
   the GCD after the cast succeeds (`/bcs flash <sec>`, default 1.5s).
 
-## Segments (v1.3)
+## Segments (ptReal fallback)
 
-The H2800's wall-wash light has 8 segments (numbered 1-8). By default:
+In `ptreal` mode the H2800's wall-wash light has 8 segments (numbered 1-8). By default:
 
 - Segments **1, 2, 3, 6, 7, 8** show the biome color (`biome_mask`).
 - Segments **4, 5** (the center pair) show the biome color when idle and the
@@ -48,7 +57,29 @@ the center even if the light's segment order is mirrored.
 4. **Close the Govee Desktop app** while running this, so two controllers don't
    fight over the light.
 
-## Calibrate (one time, automatic)
+## CLI flags
+
+```
+python govee_sync.py                # run the main loop (play!)
+python govee_sync.py --scan         # discover Govee devices on the LAN
+python govee_sync.py --calibrate    # auto-locate the dots (experimental)
+python govee_sync.py --sample       # print the current dot colors once
+python govee_sync.py --test RRGGBB  # send one solid color and exit
+python govee_sync.py --off          # turn the light off (stops any scene)
+python govee_sync.py --frame "33 05 15 01 ff 00 00 00 00 00 00 00 00 ff 00"
+                                    # send any raw ptReal frame
+python govee_sync.py --dump FILE.png
+                                    # save a full monitor capture to PNG
+python govee_sync.py --razer [N]    # probe DreamView stream mode with N segments
+python govee_sync.py --razer-map    # paint a rainbow across the segments
+```
+
+## Calibrate (one time) — ⚠ experimental
+
+Automatic calibration (`--calibrate`) is **experimental** — it did not work
+reliably on every setup. If it fails, set `biome_dot` / `cast_dot` manually
+from the coordinates printed by `/bcs pos` in WoW (remember the config uses
+WoW's bottom-left origin, `dot_size` in px).
 
 1. In WoW: `/bcs micro` (dots shrink to 4 px).
 2. Move them somewhere quiet: `/bcs move`, drag, `/bcs lock`.
@@ -73,7 +104,29 @@ python govee_sync.py
 Play. The wall wash follows your zone; casting a spell tints it with the spell's
 school color; stopping returns it to the biome color.
 
-## Protocol (why the first version didn't work)
+## Protocol
+
+Two LAN protocols are supported; **`razer` (DreamView streaming) is the
+default** because it is fast and lossless on the H2800. Set
+`"protocol": "ptreal"` in `config.json` to use the frame-based fallback.
+
+### 1. DreamView `razer` streaming (default)
+
+This is the stream mode Govee Desktop's DreamView uses — `razer` is just the
+command word, nothing to do with Razer hardware. Wrapped in base64:
+
+    {"msg":{"cmd":"razer","data":{"pt":"<base64>"}}}
+
+- **Activate stream mode**: `BB 00 01 B1 01 <xor>` (deactivate: `... B1 00 <xor>`)
+- **Paint all segments at once**: `BB 00 <len> B0 <stretch> <N> <RGB>×N <xor>`
+
+One packet carries every segment color, applied as a continuous stream, so
+there is no per-command busy/drop — much faster than ptReal. By default
+`razer_segments` = 16 (8 front ambient + 8 rear wall-wash) and the cast color
+goes to the center pair of each block, `razer_cast_segments` = `[3, 4, 11, 12]`.
+Power and brightness still use the plain JSON `turn` / `brightness` commands.
+
+### 2. ptReal binary frames (fallback)
 
 The H2800 does NOT accept the classic ptReal `{"hex": "RRGGBB"}` payload.
 It uses Govee's binary frame protocol: 20-byte frames (19 bytes zero-padded
@@ -99,14 +152,21 @@ bit 15). The defaults split them:
 | `biome_mask` | 1,2,3,6,7,8 | `00 e7 00` | `[0, 231, 0]` |
 | `cast_mask` | 4,5 (center) | `00 18 00` | `[0, 24, 0]` |
 
-Overall power/brightness still use the plain JSON `turn` / `brightness` commands.
+Both frames go out as **two separate UDP datagrams** (`combined_frames: false`):
+the H2800 only honors the first frame per ptReal datagram, so packing both into
+one command array made the cast color silently disappear. Packets also need
+pacing (`send_ms` / `frame_gap_ms`) — a packet arriving while the light is busy
+is silently dropped.
 
 ## Tuning (config.json)
 
 | Key | Meaning |
 |---|---|
-| `biome_mask` | segments that always show the biome color |
-| `cast_mask` | segments that switch to the spell color while casting |
+| `protocol` | `"razer"` = DreamView streaming (**default**), `"ptreal"` = binary frames |
+| `razer_segments` | segment count for the razer stream (16 = front 8 + rear 8) |
+| `razer_cast_segments` | razer segments that show the cast color (center pair of each block) |
+| `biome_mask` | segments that always show the biome color (ptreal mode) |
+| `cast_mask` | segments that switch to the spell color while casting (ptreal mode) |
 | `brightness` | 0-100 sent to the light |
 | `ema` | smoothing; 0.35 = gentle fades, 0.65 = snappy (new default) |
 | `cast_blend` | 0.75 = cast color dominates while casting |
@@ -119,15 +179,6 @@ Overall power/brightness still use the plain JSON `turn` / `brightness` commands
 segment split you need nothing (missing keys are filled automatically), but
 edit `"ema": 0.65` for the faster color changes, and remove the old
 `segment_mask` key if present (unused now).
-
-## Debug helpers
-
-- `--calibrate`: auto-locate dots (run `/bcs calib` in WoW first)
-- `--sample`: print the current dot colors once
-- `--test RRGGBB`: send one solid color
-- `--frame "33 05 15 01 ff 00 00 00 00 00 00 00 00 ff 00"`: send any raw frame
-- `--off`: turn the light off (also stops any running scene)
-- `--scan`: discover Govee devices
 
 ## Troubleshooting
 
