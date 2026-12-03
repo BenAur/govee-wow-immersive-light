@@ -30,102 +30,107 @@ local PORTAL_COLOR = {0.80, 0.65, 1.00}
 
 --------------------------------------------------------------------
 -- Sky colors per zone: { day, night } as {r,g,b} pairs.
--- Keyed by exact GetZoneText(). Unlisted zones fall back to a generic
+-- Keyed by exact GetZoneText(). Zone list matches WoW: Forever's 50 zones
+-- (forever.warcraftdb.com/list/zones). Unlisted zones fall back to a generic
 -- sky blue by day / dark blue by night. Dungeons/instances are gray.
 --------------------------------------------------------------------
 local SKY_MAP = {
     -- Eastern Kingdoms
-    ["Elwynn Forest"]         = {{0.45,0.70,0.95},{0.04,0.06,0.15}},
-    ["Stormwind City"]        = {{0.50,0.72,0.95},{0.05,0.07,0.17}},
-    ["Westfall"]              = {{0.60,0.75,0.90},{0.05,0.06,0.14}},
-    ["Redridge Mountains"]    = {{0.50,0.68,0.88},{0.05,0.07,0.15}},
-    ["Duskwood"]              = {{0.30,0.35,0.50},{0.02,0.03,0.08}},
-    ["Stranglethorn Vale"]    = {{0.40,0.75,0.95},{0.03,0.06,0.13}},
-    ["Northern Stranglethorn"]= {{0.40,0.75,0.95},{0.03,0.06,0.13}},
-    ["The Cape of Stranglethorn"] = {{0.40,0.75,0.95},{0.03,0.06,0.13}},
-    ["Swamp of Sorrows"]      = {{0.45,0.58,0.55},{0.03,0.05,0.09}},
-    ["Deadwind Pass"]         = {{0.28,0.28,0.42},{0.02,0.02,0.07}},
-    ["Burning Steppes"]       = {{0.60,0.38,0.28},{0.12,0.06,0.05}},
-    ["Searing Gorge"]         = {{0.55,0.35,0.25},{0.10,0.05,0.04}},
-    ["Badlands"]              = {{0.62,0.55,0.42},{0.08,0.07,0.06}},
-    ["Loch Modan"]            = {{0.48,0.70,0.92},{0.04,0.06,0.13}},
-    ["Wetlands"]              = {{0.42,0.60,0.62},{0.03,0.05,0.09}},
-    ["Dun Morogh"]            = {{0.62,0.76,0.95},{0.06,0.09,0.18}},
-    ["Ironforge"]              = {{0.55,0.50,0.45},{0.08,0.07,0.06}},
-    ["Tirisfal Glades"]       = {{0.35,0.42,0.45},{0.03,0.04,0.07}},
-    ["Silverpine Forest"]    = {{0.35,0.45,0.50},{0.03,0.04,0.08}},
-    ["Hillsbrad Foothills"]   = {{0.45,0.68,0.90},{0.04,0.06,0.13}},
-    ["Arathi Highlands"]      = {{0.48,0.68,0.88},{0.04,0.06,0.13}},
-    ["The Hinterlands"]       = {{0.40,0.62,0.75},{0.03,0.05,0.10}},
-    ["Western Plaguelands"]   = {{0.42,0.48,0.42},{0.04,0.05,0.05}},
-    ["Eastern Plaguelands"]   = {{0.45,0.45,0.42},{0.05,0.05,0.05}},
-    ["Ghostlands"]            = {{0.30,0.35,0.30},{0.02,0.03,0.05}},
-    ["Eversong Woods"]        = {{0.55,0.65,0.60},{0.06,0.08,0.08}},
-    ["Isle of Quel'Danas"]    = {{0.55,0.70,0.85},{0.05,0.07,0.14}},
+    ["Elwynn Forest"]              = {{0.45,0.70,0.95},{0.04,0.06,0.15}},
+    ["Stormwind City"]             = {{0.50,0.72,0.95},{0.05,0.07,0.17}},
+    ["Westfall"]                   = {{0.60,0.75,0.90},{0.05,0.06,0.14}},
+    ["Redridge Mountains"]         = {{0.50,0.68,0.88},{0.05,0.07,0.15}},
+    ["Duskwood"]                   = {{0.30,0.35,0.50},{0.02,0.03,0.08}},
+    ["Stranglethorn Vale"]         = {{0.40,0.75,0.95},{0.03,0.06,0.13}},
+    ["Swamp of Sorrows"]           = {{0.45,0.58,0.55},{0.03,0.05,0.09}},
+    ["Deadwind Pass"]              = {{0.28,0.28,0.42},{0.02,0.02,0.07}},
+    ["Burning Steppes"]            = {{0.60,0.38,0.28},{0.12,0.06,0.05}},
+    ["Searing Gorge"]              = {{0.55,0.35,0.25},{0.10,0.05,0.04}},
+    ["Badlands"]                   = {{0.62,0.55,0.42},{0.08,0.07,0.06}},
+    ["Loch Modan"]                 = {{0.48,0.70,0.92},{0.04,0.06,0.13}},
+    ["Wetlands"]                   = {{0.42,0.60,0.62},{0.03,0.05,0.09}},
+    ["Dun Morogh"]                 = {{0.62,0.76,0.95},{0.06,0.09,0.18}},
+    ["Ironforge"]                  = {{0.55,0.50,0.45},{0.08,0.07,0.06}},
+    ["Tirisfal Glades"]            = {{0.35,0.42,0.45},{0.03,0.04,0.07}},
+    ["Silverpine Forest"]          = {{0.35,0.45,0.50},{0.03,0.04,0.08}},
+    ["Hillsbrad Foothills"]        = {{0.45,0.68,0.90},{0.04,0.06,0.13}},
+    ["Arathi Highlands"]           = {{0.48,0.68,0.88},{0.04,0.06,0.13}},
+    ["The Hinterlands"]            = {{0.40,0.62,0.75},{0.03,0.05,0.10}},
+    ["Western Plaguelands"]        = {{0.42,0.48,0.42},{0.04,0.05,0.05}},
+    ["Eastern Plaguelands"]        = {{0.45,0.45,0.42},{0.05,0.05,0.05}},
+    ["Alterac Mountains"]          = {{0.70,0.80,0.95},{0.08,0.11,0.20}},
+    ["Blasted Lands"]              = {{0.55,0.30,0.22},{0.10,0.05,0.05}},
+    ["Undercity"]                  = {{0.30,0.28,0.26},{0.03,0.03,0.04}},
     -- Kalimdor
-    ["Darnassus"]             = {{0.10,0.15,0.25},{0.02,0.04,0.10}},
-    ["Teldrassil"]            = {{0.25,0.35,0.55},{0.02,0.04,0.10}},
-    ["Darkshore"]             = {{0.25,0.35,0.50},{0.02,0.04,0.09}},
-    ["Ashenvale"]             = {{0.30,0.50,0.65},{0.03,0.05,0.10}},
-    ["Felwood"]               = {{0.25,0.30,0.25},{0.02,0.03,0.04}},
-    ["Winterspring"]          = {{0.65,0.78,0.95},{0.08,0.10,0.18}},
-    ["Moonglade"]             = {{0.35,0.45,0.60},{0.04,0.06,0.12}},
-    ["Mount Hyjal"]           = {{0.35,0.55,0.70},{0.03,0.06,0.11}},
-    ["Azshara"]               = {{0.40,0.55,0.70},{0.04,0.06,0.12}},
-    ["Dustwallow Marsh"]      = {{0.40,0.52,0.52},{0.03,0.05,0.08}},
-    ["Theramore Isle"]        = {{0.50,0.65,0.80},{0.05,0.07,0.12}},
-    ["Feralas"]               = {{0.40,0.62,0.75},{0.03,0.06,0.11}},
-    ["Thousand Needles"]      = {{0.55,0.68,0.85},{0.05,0.07,0.13}},
-    ["Tanaris"]               = {{0.70,0.72,0.80},{0.08,0.09,0.14}},
-    ["Un'Goro Crater"]        = {{0.45,0.65,0.75},{0.04,0.07,0.10}},
-    ["Silithus"]              = {{0.60,0.58,0.48},{0.06,0.06,0.05}},
-    ["Mulgore"]               = {{0.45,0.68,0.90},{0.04,0.06,0.13}},
-    ["Thunder Bluff"]         = {{0.50,0.70,0.90},{0.05,0.07,0.14}},
-    ["The Barrens"]           = {{0.60,0.70,0.82},{0.06,0.07,0.12}},
-    ["Northern Barrens"]      = {{0.60,0.70,0.82},{0.06,0.07,0.12}},
-    ["Southern Barrens"]      = {{0.60,0.70,0.82},{0.06,0.07,0.12}},
-    ["Durotar"]               = {{0.55,0.55,0.45},{0.07,0.06,0.05}},
-    ["Orgrimmar"]             = {{0.55,0.45,0.35},{0.07,0.06,0.05}},
-    ["Stonetalon Mountains"]  = {{0.42,0.58,0.70},{0.04,0.06,0.11}},
-    ["Desolace"]              = {{0.50,0.55,0.55},{0.05,0.05,0.07}},
-    -- Outland
-    ["Hellfire Peninsula"]    = {{0.60,0.40,0.30},{0.10,0.05,0.05}},
-    ["Zangarmarsh"]           = {{0.25,0.45,0.50},{0.03,0.06,0.09}},
-    ["Terokkar Forest"]       = {{0.35,0.50,0.55},{0.03,0.05,0.09}},
-    ["Nagrand"]               = {{0.45,0.65,0.90},{0.05,0.07,0.14}},
-    ["Blade's Edge Mountains"]= {{0.40,0.45,0.50},{0.04,0.05,0.08}},
-    ["Netherstorm"]           = {{0.35,0.25,0.55},{0.08,0.05,0.15}},
-    ["Shadowmoon Valley"]     = {{0.25,0.20,0.35},{0.05,0.04,0.10}},
-    ["Shattrath City"]        = {{0.45,0.55,0.70},{0.05,0.07,0.12}},
-    ["Silvermoon City"]       = {{0.55,0.60,0.55},{0.06,0.08,0.08}},
-    -- Northrend
-    ["Borean Tundra"]         = {{0.50,0.70,0.88},{0.05,0.08,0.15}},
-    ["Howling Fjord"]         = {{0.45,0.65,0.85},{0.04,0.07,0.13}},
-    ["Dragonblight"]          = {{0.50,0.65,0.85},{0.05,0.07,0.14}},
-    ["Grizzly Hills"]         = {{0.45,0.62,0.80},{0.04,0.06,0.12}},
-    ["Zul'Drak"]              = {{0.35,0.35,0.30},{0.04,0.04,0.05}},
-    ["Sholazar Basin"]        = {{0.40,0.62,0.72},{0.04,0.07,0.10}},
-    ["The Storm Peaks"]       = {{0.65,0.78,0.95},{0.08,0.11,0.19}},
-    ["Icecrown"]              = {{0.35,0.42,0.55},{0.04,0.06,0.11}},
-    ["Crystalsong Forest"]    = {{0.40,0.50,0.70},{0.05,0.06,0.12}},
-    ["Wintergrasp"]           = {{0.45,0.55,0.70},{0.05,0.06,0.11}},
-    ["Dalaran"]               = {{0.55,0.55,0.90},{0.08,0.08,0.20}},
-    -- Cataclysm
-    ["Vashj'ir"]              = {{0.10,0.35,0.60},{0.01,0.05,0.12}},
-    ["Deepholm"]              = {{0.35,0.32,0.35},{0.04,0.04,0.06}},
-    ["Uldum"]                 = {{0.72,0.75,0.82},{0.09,0.10,0.15}},
-    ["Twilight Highlands"]    = {{0.35,0.30,0.35},{0.04,0.04,0.07}},
-    ["Tol Barad"]             = {{0.45,0.50,0.55},{0.05,0.06,0.08}},
-    ["Kezan"]                 = {{0.55,0.55,0.50},{0.06,0.06,0.06}},
-    ["The Lost Isles"]        = {{0.50,0.60,0.55},{0.05,0.06,0.08}},
-    -- WoW: Forever custom content (Skyborne / High Order elves)
-    ["Valanaar"]              = {{0.78,0.86,1.00},{0.10,0.11,0.28}},
-    ["Zephras Isle"]          = {{0.55,0.80,0.95},{0.05,0.08,0.18}},
+    ["Darnassus"]                  = {{0.10,0.15,0.25},{0.02,0.04,0.10}},
+    ["Teldrassil"]                 = {{0.25,0.35,0.55},{0.02,0.04,0.10}},
+    ["Darkshore"]                  = {{0.25,0.35,0.50},{0.02,0.04,0.09}},
+    ["Ashenvale"]                  = {{0.30,0.50,0.65},{0.03,0.05,0.10}},
+    ["Felwood"]                    = {{0.25,0.30,0.25},{0.02,0.03,0.04}},
+    ["Winterspring"]               = {{0.65,0.78,0.95},{0.08,0.10,0.18}},
+    ["Moonglade"]                  = {{0.35,0.45,0.60},{0.04,0.06,0.12}},
+    ["Mount Hyjal"]                = {{0.35,0.55,0.70},{0.03,0.06,0.11}},
+    ["Azshara"]                    = {{0.40,0.55,0.70},{0.04,0.06,0.12}},
+    ["Dustwallow Marsh"]           = {{0.40,0.52,0.52},{0.03,0.05,0.08}},
+    ["Feralas"]                    = {{0.40,0.62,0.75},{0.03,0.06,0.11}},
+    ["Thousand Needles"]           = {{0.55,0.68,0.85},{0.05,0.07,0.13}},
+    ["Tanaris"]                    = {{0.70,0.72,0.80},{0.08,0.09,0.14}},
+    ["Un'Goro Crater"]             = {{0.45,0.65,0.75},{0.04,0.07,0.10}},
+    ["Silithus"]                   = {{0.60,0.58,0.48},{0.06,0.06,0.05}},
+    ["Mulgore"]                    = {{0.45,0.68,0.90},{0.04,0.06,0.13}},
+    ["Thunder Bluff"]              = {{0.50,0.70,0.90},{0.05,0.07,0.14}},
+    ["The Barrens"]                = {{0.60,0.70,0.82},{0.06,0.07,0.12}},
+    ["Durotar"]                    = {{0.55,0.55,0.45},{0.07,0.06,0.05}},
+    ["Orgrimmar"]                  = {{0.55,0.45,0.35},{0.07,0.06,0.05}},
+    ["Stonetalon Mountains"]       = {{0.42,0.58,0.70},{0.04,0.06,0.11}},
+    ["Desolace"]                   = {{0.50,0.55,0.55},{0.05,0.05,0.07}},
+    -- WoW: Forever new zones
+    ["Zephras Isle"]               = {{0.55,0.80,0.95},{0.05,0.08,0.18}},
+    ["Riverglades"]                = {{0.45,0.62,0.68},{0.04,0.07,0.12}},
+    ["Shen'dralas"]                = {{0.38,0.55,0.52},{0.03,0.06,0.09}},
 }
 
 local DEFAULT_DAY   = {0.45, 0.65, 0.90}
 local DEFAULT_NIGHT = {0.04, 0.05, 0.12}
 local DUNGEON_GRAY  = {0.35, 0.35, 0.40}
+
+--------------------------------------------------------------------
+-- Weather tint per zone: {tint color, strength}. Blended over the sky
+-- color (after the day/night lerp). Static map: this client exposes no
+-- live weather API.
+--------------------------------------------------------------------
+local WEATHER_TINT = {
+    -- rain: cool, desaturated, darker
+    ["Elwynn Forest"]            = {{0.45, 0.52, 0.62}, 0.35},
+    ["Westfall"]                 = {{0.45, 0.52, 0.62}, 0.35},
+    ["Redridge Mountains"]       = {{0.45, 0.52, 0.62}, 0.35},
+    ["Loch Modan"]               = {{0.45, 0.52, 0.62}, 0.35},
+    ["Wetlands"]                 = {{0.45, 0.52, 0.62}, 0.40},
+    ["Hillsbrad Foothills"]      = {{0.45, 0.52, 0.62}, 0.35},
+    ["Arathi Highlands"]         = {{0.45, 0.52, 0.62}, 0.30},
+    ["Riverglades"]              = {{0.45, 0.52, 0.62}, 0.30},
+    -- fog: gray-blue murk
+    ["Duskwood"]                 = {{0.40, 0.45, 0.55}, 0.30},
+    ["Deadwind Pass"]            = {{0.35, 0.35, 0.50}, 0.35},
+    ["Tirisfal Glades"]          = {{0.40, 0.48, 0.42}, 0.30},
+    ["Silverpine Forest"]        = {{0.40, 0.45, 0.50}, 0.30},
+    ["Swamp of Sorrows"]         = {{0.42, 0.48, 0.42}, 0.35},
+    ["Shen'dralas"]              = {{0.40, 0.48, 0.50}, 0.30},
+    -- plague: sickly green
+    ["Western Plaguelands"]      = {{0.45, 0.55, 0.35}, 0.35},
+    ["Eastern Plaguelands"]      = {{0.45, 0.55, 0.35}, 0.35},
+    -- snow: cold white-blue
+    ["Winterspring"]             = {{0.85, 0.90, 1.00}, 0.30},
+    ["Alterac Mountains"]        = {{0.85, 0.90, 1.00}, 0.30},
+    -- ash / embers: warm gray-brown
+    ["Burning Steppes"]          = {{0.55, 0.45, 0.35}, 0.30},
+    ["Searing Gorge"]            = {{0.55, 0.42, 0.32}, 0.30},
+    ["Badlands"]                 = {{0.60, 0.52, 0.40}, 0.25},
+    -- fel corruption: red-green wasteland
+    ["Blasted Lands"]            = {{0.55, 0.25, 0.20}, 0.35},
+    -- corruption: purple-green
+    ["Felwood"]                  = {{0.40, 0.45, 0.35}, 0.35},
+}
 
 --------------------------------------------------------------------
 -- Settings
@@ -231,12 +236,39 @@ local function SpellColor(spellName)
     return SpecColor()
 end
 
-local function IsDaytime()
+local function Lerp(a, b, t)
+    return {a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t}
+end
+
+local function Smoothstep(t)
+    return t * t * (3 - 2 * t)
+end
+
+local function CurrentHour()
     local ok, hour = pcall(GetGameTime)
-    if ok and type(hour) == "number" then
-        return hour >= 6 and hour < 18
-    end
-    return true
+    if ok and type(hour) == "number" then return hour end
+    return 12
+end
+
+-- 0 at night, 1 at day, with smooth dawn (5-7) and dusk (17-19) ramps
+local function Daylight(hour)
+    if hour >= 7 and hour < 17 then return 1 end
+    if hour < 5 or hour >= 19 then return 0 end
+    if hour < 7 then return Smoothstep((hour - 5) / 2) end
+    return 1 - Smoothstep((hour - 17) / 2)
+end
+
+-- warm horizon glow peaking around 6:30 and 17:30
+local function DuskDawnGlow(hour)
+    local d = math.min(math.abs(hour - 6.5), math.abs(hour - 17.5))
+    if d >= 1.5 then return 0 end
+    local f = 1 - d / 1.5
+    return f * f
+end
+
+local function Indoors()
+    local ok, v = pcall(IsIndoors)
+    return ok and (v == 1 or v == true)
 end
 
 local function BiomeColor()
@@ -244,12 +276,28 @@ local function BiomeColor()
     if inInstance and instanceType ~= "none" then
         return DUNGEON_GRAY
     end
+    local hour = CurrentHour()
     local zone = GetZoneText() or ""
     local entry = SKY_MAP[zone]
+    local c
     if entry then
-        return IsDaytime() and entry[1] or entry[2]
+        c = Lerp(entry[2], entry[1], Daylight(hour))
+    else
+        c = Lerp(DEFAULT_NIGHT, DEFAULT_DAY, Daylight(hour))
     end
-    return IsDaytime() and DEFAULT_DAY or DEFAULT_NIGHT
+    local tint = WEATHER_TINT[zone]
+    if tint then
+        c = Lerp(c, tint[1], tint[2])
+    end
+    if Indoors() then
+        c = Lerp(c, {0.45, 0.35, 0.25}, 0.55)  -- warm, dim indoor light
+    else
+        local glow = DuskDawnGlow(hour)
+        if glow > 0 then
+            c = Lerp(c, {1.00, 0.55, 0.25}, glow * 0.45)
+        end
+    end
+    return c
 end
 
 local function UpdateCast()

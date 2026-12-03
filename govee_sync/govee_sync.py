@@ -81,7 +81,8 @@ DEFAULT_CONFIG = {
     "send_ms": 100,              # pace LAN commands: the H2800 silently drops
     "frame_gap_ms": 50,          # packets that arrive while it is busy
     "brightness": 60,            # 0-100 sent to the light
-    "ema": 0.85,                 # smoothing factor (higher = snappier, 1.0 = instant)
+    "ema": 0.85,                 # smoothing for the cast channel (higher = snappier, 1.0 = instant)
+    "biome_ema": 0.35,           # slower smoothing for the biome/ambiance channel (lower = dreamier drifts)
     "cast_blend": 0.75,          # how much the cast color overrides biome
     "idle_threshold": 24,       # avg channel value below this = not casting
     "monitor": 1,                # 1-based monitor index (1 = primary)
@@ -400,7 +401,7 @@ def run(cfg):
         casting = sum(cast) / 3 > cfg["idle_threshold"]
         cast_target = blend(biome, cast, cfg["cast_blend"]) if casting else biome
 
-        smooth_biome = biome if smooth_biome is None else blend(smooth_biome, biome, cfg["ema"])
+        smooth_biome = biome if smooth_biome is None else blend(smooth_biome, biome, cfg["biome_ema"])
         smooth_cast = cast_target if smooth_cast is None else blend(smooth_cast, cast_target, cfg["ema"])
 
         now = time.monotonic()
