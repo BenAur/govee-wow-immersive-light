@@ -2,7 +2,8 @@
 ## Title: BiomeCastSync
 ## Notes: Renders biome and cast-spell color dots for external screen-sampling / Govee LAN sync
 ## Author: Vibe
-## Version: 1.4.0
+## Version: 1.5.0
 ## SavedVariables: BiomeCastSyncDB
 
+SpellSchools.lua
 BiomeCastSync.lua

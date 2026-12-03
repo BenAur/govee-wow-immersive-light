@@ -1,4 +1,4 @@
--- BiomeCastSync v1.3
+-- BiomeCastSync v1.5
 -- Copyright (C) 2025 BenAur
 -- License: GPL-3.0-or-later (see the LICENSE file in this repository)
 --
@@ -15,70 +15,8 @@
 
 local ADDON, ns = ...
 
---------------------------------------------------------------------
--- Spell colors (by spell name). Falls back to specialization color.
--- Classic-through-Cata mage kit (WoW: Forever).
---------------------------------------------------------------------
-local SPELL_COLORS = {
-    -- Fire
-    ["Fireball"]         = {1.00, 0.35, 0.05},
-    ["Pyroblast"]        = {1.00, 0.20, 0.00},
-    ["Fire Blast"]       = {1.00, 0.45, 0.15},
-    ["Scorch"]           = {1.00, 0.50, 0.10},
-    ["Flamestrike"]      = {1.00, 0.30, 0.00},
-    ["Blast Wave"]       = {0.95, 0.40, 0.15},
-    ["Living Bomb"]      = {1.00, 0.50, 0.00},
-    ["Combustion"]       = {1.00, 0.35, 0.00},
-    ["Dragon's Breath"]  = {0.95, 0.45, 0.15},
-    ["Fire Ward"]        = {0.90, 0.35, 0.10},
-    ["Molten Armor"]     = {0.85, 0.30, 0.05},
-    ["Frostfire Bolt"]   = {0.85, 0.35, 0.35},
-    -- Frost
-    ["Frostbolt"]        = {0.30, 0.60, 1.00},
-    ["Frost Nova"]       = {0.50, 0.80, 1.00},
-    ["Cone of Cold"]     = {0.40, 0.70, 1.00},
-    ["Blizzard"]         = {0.30, 0.65, 1.00},
-    ["Ice Lance"]        = {0.55, 0.85, 1.00},
-    ["Frost Ward"]       = {0.35, 0.65, 1.00},
-    ["Frost Armor"]      = {0.45, 0.70, 1.00},
-    ["Ice Armor"]        = {0.50, 0.75, 1.00},
-    ["Ice Barrier"]      = {0.30, 0.70, 1.00},
-    ["Ice Block"]        = {0.85, 0.95, 1.00},
-    ["Icy Veins"]        = {0.20, 0.70, 1.00},
-    ["Cold Snap"]        = {0.70, 0.90, 1.00},
-    ["Summon Water Elemental"] = {0.30, 0.60, 1.00},
-    ["Deep Freeze"]      = {0.60, 0.85, 1.00},
-    ["Mirror Image"]     = {0.70, 0.85, 1.00},
-    -- Arcane
-    ["Arcane Missiles"]  = {0.70, 0.30, 1.00},
-    ["Arcane Blast"]     = {0.60, 0.20, 0.95},
-    ["Arcane Barrage"]   = {0.55, 0.15, 0.90},
-    ["Arcane Explosion"] = {0.65, 0.25, 1.00},
-    ["Arcane Intellect"] = {0.40, 0.50, 1.00},
-    ["Arcane Brilliance"]= {0.45, 0.55, 1.00},
-    ["Arcane Power"]     = {0.75, 0.35, 1.00},
-    ["Presence of Mind"] = {0.50, 0.30, 0.90},
-    ["Evocation"]        = {0.75, 0.40, 1.00},
-    ["Mana Shield"]      = {0.35, 0.55, 0.95},
-    ["Mage Armor"]       = {0.40, 0.45, 0.95},
-    ["Dampen Magic"]     = {0.45, 0.40, 0.85},
-    ["Amplify Magic"]    = {0.55, 0.50, 0.95},
-    ["Slow"]             = {0.60, 0.40, 0.95},
-    ["Invisibility"]     = {0.70, 0.75, 1.00},
-    -- Utility
-    ["Counterspell"]     = {1.00, 0.90, 0.90},
-    ["Polymorph"]        = {1.00, 0.70, 0.85},
-    ["Mass Polymorph"]   = {1.00, 0.70, 0.85},
-    ["Remove Curse"]     = {0.50, 0.90, 0.50},
-    ["Spellsteal"]       = {0.80, 0.60, 1.00},
-    ["Slow Fall"]        = {0.70, 0.90, 1.00},
-    ["Blink"]            = {0.60, 0.80, 1.00},
-    ["Conjure Food"]     = {0.90, 0.85, 0.60},
-    ["Conjure Water"]    = {0.55, 0.75, 0.95},
-    ["Conjure Refreshment"] = {0.85, 0.85, 0.70},
-    ["Conjure Mana Gem"] = {0.55, 0.40, 0.95},
-    ["Ritual of Refreshment"] = {0.85, 0.85, 0.70},
-}
+-- Spell color data (ns.SPELL_COLORS overrides, ns.SPELL_SCHOOL school masks,
+-- ns.SCHOOL_COLORS palette) lives in SpellSchools.lua, loaded first via the .toc.
 
 -- Specialization fallback colors (1=Arcane 2=Fire 3=Frost)
 local SPEC_COLORS = {
@@ -264,13 +202,31 @@ local function SpecColor()
     return SPEC_COLORS[spec] or DUNGEON_GRAY
 end
 
+-- Blend the colors of every school bit set in a combined schoolMask
+-- (e.g. Frostfire = Frost+Fire -> average of blue and red-orange).
+local function SchoolColor(mask)
+    local r, g, b, n = 0, 0, 0, 0
+    for bit, c in pairs(ns.SCHOOL_COLORS) do
+        if mask % (bit * 2) >= bit then
+            r, g, b, n = r + c[1], g + c[2], b + c[3], n + 1
+        end
+    end
+    if n == 0 then return nil end
+    return {r / n, g / n, b / n}
+end
+
 local function SpellColor(spellName)
     if not spellName then return SpecColor() end
-    local c = SPELL_COLORS[spellName]
+    local c = ns.SPELL_COLORS[spellName]
     if c then return c end
     local lower = string.lower(spellName)
     if string.find(lower, "teleport", 1, true) or string.find(lower, "portal", 1, true) then
         return PORTAL_COLOR
+    end
+    local mask = ns.SPELL_SCHOOL[spellName]
+    if mask then
+        local sc = SchoolColor(mask)
+        if sc then return sc end
     end
     return SpecColor()
 end
